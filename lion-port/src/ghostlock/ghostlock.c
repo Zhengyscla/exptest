@@ -144,6 +144,16 @@ static int run_exploit(void) {
     for (int i = 0; K_ENV[i][0]; i++) {
       setenv(K_ENV[i][0], K_ENV[i][1], 1);
     }
+    /* 透传少量上游开关：KSU_LOAD=1 会在 rootsvc 的 permissive 窗口里调用
+     * /data/local/tmp/load_ko_lio 加载设备专用的 kernelsu.ko（见 mode 3）；
+     * EXPLOIT_ATTEMPTS / SLIDE_BASE 允许外部微调。 */
+    const char *pass[] = {"KSU_LOAD", "EXPLOIT_ATTEMPTS", "SLIDE_BASE", NULL};
+    for (int i = 0; pass[i]; i++) {
+      const char *v = getenv(pass[i]);
+      if (v && *v) {
+        setenv(pass[i], v, 1);
+      }
+    }
     setenv("LD_PRELOAD", SO_PATH, 1);
     char *argv[] = {(char *)"/system/bin/true", NULL};
     execv("/system/bin/true", argv);
